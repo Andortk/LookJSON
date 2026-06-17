@@ -1,0 +1,10 @@
+.DS_Store
+build/
+dist/
+DerivedData/
+*.dmg
+*.xcuserstate
+xcuserdata/
+.swiftpm/
+.build/
+**/.build/
