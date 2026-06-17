@@ -1,0 +1,34 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Run tests
+        run: |
+          xcodebuild test \
+            -project LookJSON.xcodeproj \
+            -scheme LookJSONCoreTests \
+            -destination 'platform=macOS,arch=arm64' \
+            -quiet
+
+      - name: Build DMG
+        run: |
+          chmod +x scripts/build-dmg.sh
+          ./scripts/build-dmg.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: LookJSON-*-macOS-arm64.dmg
+          generate_release_notes: true
